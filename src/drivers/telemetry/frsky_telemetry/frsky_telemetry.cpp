@@ -103,7 +103,8 @@ uint16_t get_telemetry_flight_mode(int px4_flight_mode)
 
 	case 3: return 27; // mission
 
-	case 4: return 26; // loiter
+	case 4:
+	case 16: return 26; // loiter, goto
 
 	case 5:
 	case 6:

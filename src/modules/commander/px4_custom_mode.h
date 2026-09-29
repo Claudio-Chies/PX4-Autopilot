@@ -77,6 +77,7 @@ enum PX4_CUSTOM_SUB_MODE_AUTO {
 	PX4_CUSTOM_SUB_MODE_EXTERNAL7,
 	PX4_CUSTOM_SUB_MODE_EXTERNAL8,
 	PX4_CUSTOM_SUB_MODE_GUIDED_COURSE,
+	PX4_CUSTOM_SUB_MODE_GOTO = PX4_CUSTOM_SUB_MODE_GUIDED_COURSE + 2, // same value as on main, which has Descend in between
 };
 
 enum PX4_CUSTOM_SUB_MODE_POSCTL {
@@ -198,6 +199,11 @@ static inline union px4_custom_mode get_px4_custom_mode(uint8_t nav_state)
 	case vehicle_status_s::NAVIGATION_STATE_GUIDED_COURSE:
 		custom_mode.main_mode = PX4_CUSTOM_MAIN_MODE_AUTO;
 		custom_mode.sub_mode = PX4_CUSTOM_SUB_MODE_GUIDED_COURSE;
+		break;
+
+	case vehicle_status_s::NAVIGATION_STATE_GOTO:
+		custom_mode.main_mode = PX4_CUSTOM_MAIN_MODE_AUTO;
+		custom_mode.sub_mode = PX4_CUSTOM_SUB_MODE_GOTO;
 		break;
 
 	case vehicle_status_s::NAVIGATION_STATE_EXTERNAL1:

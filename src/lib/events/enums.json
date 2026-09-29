@@ -99,6 +99,10 @@
                             "name": "stab",
                             "description": "Stabilized"
                         },
+                        "65536": {
+                            "name": "go_to",
+                            "description": "Goto"
+                        },
                         "131072": {
                             "name": "takeoff",
                             "description": "Takeoff"
@@ -608,6 +612,10 @@
                             "name": "auto_course",
                             "description": "Course"
                         },
+                        "28": {
+                            "name": "go_to",
+                            "description": "Goto"
+                        },
                         "255": {
                             "name": "unknown",
                             "description": "[Unknown]"
@@ -743,6 +751,7 @@
                     "10": [327680],
                     "14": [393216],
                     "15": [458752],
+                    "16": [352583680],
                     "17": [33816576],
                     "18": [100925440],
                     "19": [134479872],
