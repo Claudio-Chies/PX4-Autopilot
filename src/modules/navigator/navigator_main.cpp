@@ -650,9 +650,10 @@ void Navigator::run()
 
 				uint8_t result{vehicle_command_ack_s::VEHICLE_CMD_RESULT_DENIED};
 
-				// param1: heading type (0 = HEADING_TYPE_COURSE_OVER_GROUND)
+				// param1: heading type (0 = HEADING_TYPE_COURSE_OVER_GROUND, 1 = HEADING_TYPE_HEADING)
 				// param2: target bearing [deg, 0=north]
 				const bool control_course = (lroundf(cmd.param1) == 0);
+				const bool control_heading = (lroundf(cmd.param1) == 1);
 
 				if (_vstatus.vehicle_type == vehicle_status_s::VEHICLE_TYPE_FIXED_WING
 				    && _navigation_mode == &_course && control_course && PX4_ISFINITE(cmd.param2)) {
@@ -663,6 +664,14 @@ void Navigator::run()
 					}
 
 					// DENIED if not FW, not in course mode, not correct heading type, or no positioning available
+
+				} else if (_vstatus.vehicle_type == vehicle_status_s::VEHICLE_TYPE_ROTARY_WING
+					   && _navigation_mode == &_land && control_heading) {
+
+					// DENIED if touching the ground or the heading is not finite
+					if (_land.set_heading(math::radians(cmd.param2))) {
+						result = vehicle_command_ack_s::VEHICLE_CMD_RESULT_ACCEPTED;
+					}
 				}
 
 				publish_vehicle_command_ack(cmd, result);
