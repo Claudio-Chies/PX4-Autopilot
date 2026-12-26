@@ -41,6 +41,8 @@
 #include "land.h"
 #include "navigator.h"
 
+#include <matrix/math.hpp>
+
 Land::Land(Navigator *navigator) :
 	MissionBlock(navigator, vehicle_status_s::NAVIGATION_STATE_AUTO_LAND)
 {
@@ -120,4 +122,19 @@ Land::on_active()
 	if (_navigator->get_mission_result()->finished) {
 		_navigator->mode_completed(getNavigatorStateId());
 	}
+}
+
+bool
+Land::set_heading(float heading_rad)
+{
+	const vehicle_land_detected_s &land_detected = *_navigator->get_land_detected();
+
+	// Turning with the feet on the ground could tip the vehicle
+	if (land_detected.ground_contact || land_detected.maybe_landed || land_detected.landed || !PX4_ISFINITE(heading_rad)) {
+		return false;
+	}
+
+	_navigator->get_position_setpoint_triplet()->current.yaw = matrix::wrap_pi(heading_rad);
+	_navigator->set_position_setpoint_triplet_updated();
+	return true;
 }

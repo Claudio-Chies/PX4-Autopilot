@@ -25,6 +25,12 @@ The vehicle will disarm shortly after landing (by default).
 The vehicle will land at the location at which the mode was engaged.
 The vehicle descends at the rate specified in [MPC_LAND_SPEED](#MPC_LAND_SPEED) and will disarm after landing (by [default](#COM_DISARM_LAND)).
 
+The vehicle keeps the heading it had when the mode was engaged, unless [weathervane](../config_vtol/vtol_weathervane.md) is enabled.
+To land with another heading, send [MAV_CMD_GUIDED_CHANGE_HEADING](https://mavlink.io/en/messages/common.html#MAV_CMD_GUIDED_CHANGE_HEADING) while in Land mode, with `param1` set to `1` ([HEADING_TYPE_HEADING](https://mavlink.io/en/messages/common.html#HEADING_TYPE)) and `param2` set to the heading in degrees from true north.
+The vehicle turns while it descends, unless [MPC_YAW_MODE](#MPC_YAW_MODE) is set to turn first.
+A commanded heading disables weathervane until the mode is left.
+The command is denied once the vehicle touches the ground.
+
 Stick movement will change the vehicle to [Position mode](../flight_modes_mc/position.md) (by [default](#MAN_OVERRIDE_SPD)).
 
 ### Parameters
@@ -37,6 +43,7 @@ Land mode behaviour can be configured using the parameters below.
 | <a id="COM_DISARM_LAND"></a>[COM_DISARM_LAND](../advanced_config/parameter_reference.md#COM_DISARM_LAND)    | Time-out for auto disarm after landing, in seconds. If set to -1 the vehicle will not disarm on landing.                                                                                                                                                                                                                                                                                                                                                                                      |
 | <a id="MAN_OVERRIDE_SPD"></a>[MAN_OVERRIDE_SPD](../advanced_config/parameter_reference.md#MAN_OVERRIDE_SPD) | Speed (normalized stick travel per second) above which moving the sticks controlling a multicopter (or VTOL in hover) gives control back to the pilot by switching to [Position mode](../flight_modes_mc/position.md) (or Altitude mode if position is unavailable). At the default value of 1 a half-stick movement in ~0.5 s triggers it; lower is more sensitive. A stick held statically has zero speed and will not trigger. Set to -1 to disable. <Badge type="tip" text="PX4 v1.18" /> |
 | <a id="MPC_AUTO_NUDGING"></a>[MPC_AUTO_NUDGING](../advanced_config/parameter_reference.md#MPC_AUTO_NUDGING) | Bitmask enabling stick nudging in Auto modes (multicopter). Bit 0 (yaw nudging) lets the yaw stick nudge heading during landing. Bit 1 (land nudging) additionally lets the pitch/roll sticks move the vehicle horizontally (within [MPC_LAND_RADIUS](#MPC_LAND_RADIUS)), the throttle stick amend the descent speed, and the yaw stick rotate the heading. Requires stick override to be disabled ([MAN_OVERRIDE_SPD](#MAN_OVERRIDE_SPD) = -1).                                              |
+| <a id="MPC_YAW_MODE"></a>[MPC_YAW_MODE](../advanced_config/parameter_reference.md#MPC_YAW_MODE)             | Heading behaviour in Auto modes. Set to 4 to hold altitude until the vehicle has turned to a commanded heading (within [MIS_YAW_ERR](../advanced_config/parameter_reference.md#MIS_YAW_ERR)), then descend.                                                                                                                                                                                                                                                                                   |
 
 ## See Also
 

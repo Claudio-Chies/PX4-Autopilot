@@ -51,4 +51,11 @@ public:
 
 	void on_activation() override;
 	void on_active() override;
+
+	/**
+	 * Set the heading to land with. Holds until the mode is left or it is set again.
+	 * @param heading_rad vehicle heading relative to true north [rad]
+	 * @return false if the heading was not applied (touching the ground or not finite)
+	 */
+	bool set_heading(float heading_rad);
 };
