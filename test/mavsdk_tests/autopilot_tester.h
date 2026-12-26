@@ -165,6 +165,12 @@ public:
 
 	Telemetry::EulerAngle get_attitude_euler();
 
+	// Send MAV_CMD_GUIDED_CHANGE_HEADING with a vehicle heading, return true if accepted
+	bool command_heading(float heading_deg);
+	// Denied until Navigator runs the new mode, so repeat until accepted
+	void wait_until_heading_accepted(float heading_deg, std::chrono::seconds timeout);
+	void check_heading_within(float heading_deg, float tolerance_deg);
+
 	void enable_fixedwing_mectrics();
 	void check_airspeed_is_valid();
 	void check_airspeed_is_invalid();

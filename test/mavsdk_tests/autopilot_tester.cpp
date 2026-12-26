@@ -905,6 +905,28 @@ Telemetry::EulerAngle AutopilotTester::get_attitude_euler()
 	return _telemetry->attitude_euler();
 }
 
+bool AutopilotTester::command_heading(float heading_deg)
+{
+	MavlinkPassthrough::CommandLong command{};
+	command.target_sysid = _mavlink_passthrough->get_target_sysid();
+	command.target_compid = _mavlink_passthrough->get_target_compid();
+	command.command = MAV_CMD_GUIDED_CHANGE_HEADING;
+	command.param1 = HEADING_TYPE_HEADING;
+	command.param2 = heading_deg;
+	return _mavlink_passthrough->send_command_long(command) == MavlinkPassthrough::Result::Success;
+}
+
+void AutopilotTester::wait_until_heading_accepted(float heading_deg, std::chrono::seconds timeout)
+{
+	REQUIRE(poll_condition_with_timeout([this, heading_deg]() { return command_heading(heading_deg); }, timeout));
+}
+
+void AutopilotTester::check_heading_within(float heading_deg, float tolerance_deg)
+{
+	const float error_deg = std::remainder(_telemetry->attitude_euler().yaw_deg - heading_deg, 360.f);
+	CHECK(std::fabs(error_deg) <= tolerance_deg);
+}
+
 std::array<float, 3> AutopilotTester::get_current_position_ned()
 {
 	mavsdk::Telemetry::PositionVelocityNed position_velocity_ned = _telemetry->position_velocity_ned();

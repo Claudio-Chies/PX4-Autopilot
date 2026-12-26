@@ -48,6 +48,29 @@ TEST_CASE("Takeoff and Land", "[multicopter][vtol]")
 	tester.wait_until_disarmed(until_disarmed_timeout);
 }
 
+TEST_CASE("Land with a commanded heading", "[multicopter]")
+{
+	AutopilotTester tester;
+	tester.connect(connection_url);
+	tester.wait_until_ready();
+
+	const float takeoff_altitude_m = 10.f;
+	tester.set_takeoff_altitude(takeoff_altitude_m);
+	tester.arm();
+	tester.takeoff();
+	tester.wait_until_hovering();
+	tester.wait_until_altitude(takeoff_altitude_m, std::chrono::seconds(30));
+
+	// Only Land takes a heading, not the Hold after a takeoff.
+	const float heading_deg = tester.get_attitude_euler().yaw_deg + 120.f;
+	CHECK_FALSE(tester.command_heading(heading_deg));
+
+	tester.land();
+	tester.wait_until_heading_accepted(heading_deg, std::chrono::seconds(5));
+	tester.wait_until_disarmed(std::chrono::seconds(180));
+	tester.check_heading_within(heading_deg, 5.f);
+}
+
 TEST_CASE("Fly square Multicopter Missions including RTL", "[multicopter]")
 {
 	AutopilotTester tester;
