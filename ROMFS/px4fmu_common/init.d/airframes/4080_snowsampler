@@ -53,10 +53,10 @@ param set-default THR_MDL_FAC 0.5
 param set-default MPC_THR_HOVER 0.44
 param set-default MC_BAT_SCALE_EN 1
 
-# Battery: 6S, 32 Ah, measured over DroneCAN
+# Battery: 6S, 2x 17 Ah in parallel, measured over DroneCAN
 param set-default BAT1_SOURCE 1
 param set-default BAT1_N_CELLS 6
-param set-default BAT1_CAPACITY 32000
+param set-default BAT1_CAPACITY 34000
 param set-default BAT1_V_CHARGED 4.15
 param set-default UAVCAN_SUB_BAT 2
 
