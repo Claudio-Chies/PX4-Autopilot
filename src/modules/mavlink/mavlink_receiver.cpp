@@ -282,6 +282,10 @@ MavlinkReceiver::handle_message(mavlink_message_t *msg)
 		handle_message_generator_status(msg);
 		break;
 
+	case MAVLINK_MSG_ID_WINCH_STATUS:
+		handle_message_winch_status(msg);
+		break;
+
 	case MAVLINK_MSG_ID_STATUSTEXT:
 		handle_message_statustext(msg);
 		break;
@@ -3484,6 +3488,30 @@ void MavlinkReceiver::handle_message_generator_status(mavlink_message_t *msg)
 	generator_status.generator_temperature = status_msg.generator_temperature;
 
 	_generator_status_pub.publish(generator_status);
+}
+
+void MavlinkReceiver::handle_message_winch_status(mavlink_message_t *msg)
+{
+	// Only the winch of this vehicle
+	if (msg->sysid != mavlink_system.sysid || msg->compid != MAV_COMP_ID_WINCH) {
+		return;
+	}
+
+	mavlink_winch_status_t status_msg;
+	mavlink_msg_winch_status_decode(msg, &status_msg);
+
+	winch_status_s winch_status{};
+	winch_status.time_unit_usec = status_msg.time_usec;
+	winch_status.line_length = status_msg.line_length;
+	winch_status.speed = status_msg.speed;
+	winch_status.tension = status_msg.tension;
+	winch_status.voltage = status_msg.voltage;
+	winch_status.current = status_msg.current;
+	winch_status.temperature = status_msg.temperature;
+	winch_status.status = status_msg.status;
+	winch_status.timestamp = hrt_absolute_time();
+
+	_winch_status_pub.publish(winch_status);
 }
 
 void MavlinkReceiver::handle_message_statustext(mavlink_message_t *msg)

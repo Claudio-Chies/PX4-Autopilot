@@ -249,6 +249,7 @@ set(msg_files
 	VelocityLimits.msg
 	Vtx.msg
 	WheelEncoders.msg
+	WinchStatus.msg
 	YawEstimatorStatus.msg
 	versioned/ActuatorMotors.msg
 	versioned/ActuatorServos.msg
